@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Manage Questions - {{ quiz.title }}{% endblock %}
+{% block content %}
+<h2>Questions for: {{ quiz.title }}</h2>
+<a class="btn" href="{{ url_for('admin_dashboard') }}">Back</a>
+
+<h3>Add Question</h3>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <div class="form-group">{{ form.question_type.label }} {{ form.question_type() }}</div>
+  <div class="form-group">{{ form.text.label }} {{ form.text(rows=3) }}</div>
+  <div class="grid-2">
+    <div class="form-group">{{ form.option_a.label }} {{ form.option_a() }}</div>
+    <div class="form-group">{{ form.option_b.label }} {{ form.option_b() }}</div>
+    <div class="form-group">{{ form.option_c.label }} {{ form.option_c() }}</div>
+    <div class="form-group">{{ form.option_d.label }} {{ form.option_d() }}</div>
+  </div>
+  <div class="grid-2">
+    <div class="form-group">{{ form.correct_answer.label }} {{ form.correct_answer() }}</div>
+    <div class="form-group">{{ form.points.label }} {{ form.points() }}</div>
+  </div>
+  {{ form.submit(class_='btn primary') }}
+</form>
+
+<h3>Existing Questions</h3>
+<table class="table">
+  <thead>
+    <tr><th>ID</th><th>Type</th><th>Text</th><th>Correct</th><th>Points</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+    {% for q in questions %}
+    <tr>
+      <td>{{ q.id }}</td>
+      <td>{{ q.question_type }}</td>
+      <td>{{ q.text }}</td>
+      <td>{{ q.correct_answer }}</td>
+      <td>{{ q.points }}</td>
+      <td>
+        <form method="post" action="{{ url_for('delete_question', question_id=q.id) }}" onsubmit="return confirm('Delete question?');">
+          <button class="btn danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+  // Toggle MCQ fields based on type selection
+  function toggleOptions() {
+    var type = document.querySelector('[name="question_type"]').value;
+    var optionFields = ['option_a','option_b','option_c','option_d'];
+    optionFields.forEach(function(name) {
+      var el = document.querySelector('[name="' + name + '"]').closest('.form-group');
+      if (type === 'mcq') {
+        el.style.display = '';
+      } else {
+        el.style.display = 'none';
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    toggleOptions();
+    document.querySelector('[name="question_type"]').addEventListener('change', toggleOptions);
+  });
+</script>
+{% endblock %}

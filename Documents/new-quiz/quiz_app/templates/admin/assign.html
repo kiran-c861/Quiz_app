@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Assign Quiz - {{ quiz.title }}{% endblock %}
+{% block content %}
+<h2>Assign Quiz: {{ quiz.title }}</h2>
+<a class="btn" href="{{ url_for('admin_dashboard') }}">Back</a>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <div class="form-group">
+    <label>Students</label>
+    <select name="students" multiple size="12" style="width:100%">
+      {% for val, label in form.students.choices %}
+        <option value="{{ val }}" {% if val in form.students.data %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {{ form.submit(class_='btn primary') }}
+</form>
+{% endblock %}

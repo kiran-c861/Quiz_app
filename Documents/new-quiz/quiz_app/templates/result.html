@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Result - {{ quiz.title }}{% endblock %}
+{% block content %}
+<h2>Result: {{ quiz.title }}</h2>
+<p>Score: <strong>{{ attempt.score }}</strong> / {{ attempt.total_points }}</p>
+<p>Started: {{ attempt.started_at }} | Submitted: {{ attempt.submitted_at }}</p>
+
+<h3>Review</h3>
+<ol>
+  {% for q in questions %}
+  {% set ans = (answers | selectattr('question_id', 'equalto', q.id) | list | first) %}
+  <li>
+    <p>{{ q.text }}</p>
+    <p>Your answer: {{ ans.selected_answer if ans else '-' }} | Correct: {{ q.correct_answer }}
+       — {% if ans and ans.is_correct %}<span class="correct">Correct</span>{% else %}<span class="incorrect">Incorrect</span>{% endif %}</p>
+  </li>
+  {% endfor %}
+</ol>
+
+{% if current_user.role == 'student' %}
+  <a class="btn" href="{{ url_for('student_dashboard') }}">Back to Dashboard</a>
+{% else %}
+  <a class="btn" href="{{ url_for('admin_dashboard') }}">Back to Admin</a>
+{% endif %}
+{% endblock %}

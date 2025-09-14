@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<h2>Your Quizzes</h2>
+<table class="table">
+  <thead>
+    <tr><th>Title</th><th>Window</th><th>Duration</th><th>Status</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+    {% for q in quizzes %}
+      {% set attempt = attempts_by_quiz.get(q.id) %}
+      <tr>
+        <td>{{ q.title }}</td>
+        <td>
+          {% if q.start_time %}{{ q.start_time }}{% else %}-{% endif %} —
+          {% if q.end_time %}{{ q.end_time }}{% else %}-{% endif %}
+        </td>
+        <td>{{ q.duration_minutes or '-' }}</td>
+        <td>
+          {% if attempt %}
+            {% if attempt.is_submitted %}
+              Submitted
+            {% else %}
+              In Progress
+            {% endif %}
+          {% else %}
+            {% if not q.is_active %}
+              Inactive
+            {% elif q.start_time and now < q.start_time %}
+              Not yet started
+            {% elif q.end_time and now > q.end_time %}
+              Ended
+            {% else %}
+              Started
+            {% endif %}
+          {% endif %}
+        </td>
+        <td>
+          {% if attempt and attempt.is_submitted %}
+            <a class="btn" href="{{ url_for('view_result', attempt_id=attempt.id) }}">View Result</a>
+          {% elif attempt and not attempt.is_submitted %}
+            <a class="btn primary" href="{{ url_for('take_quiz', quiz_id=q.id) }}">Resume</a>
+          {% else %}
+            <form method="post" action="{{ url_for('start_quiz', quiz_id=q.id) }}">
+              <button class="btn primary" type="submit">Start</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

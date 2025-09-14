@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% block title %}Welcome | Quiz App{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding: 28px; margin-bottom: 18px; overflow: hidden; position: relative;">
+    <div style="display:flex; align-items:center; gap: 24px; flex-wrap: wrap;">
+      <div style="flex: 1 1 420px; min-width: 280px;">
+        <h1 class="hero-title" style="margin: 0 0 10px 0; font-size: clamp(28px, 5vw, 44px); line-height: 1.15;">
+          Build, assign, and ace quizzes
+          <span class="muted" style="font-weight:600;">— <span id="rotating-word">smarter</span>.</span>
+        </h1>
+        <p class="muted" style="margin: 6px 0 16px 0; max-width: 58ch;">
+          A minimal, modern platform for creating quizzes, assigning them to students, and tracking results in real time.
+        </p>
+        <div>
+          <a class="btn primary" href="{{ url_for('login') }}">Get started</a>
+          <a class="btn" href="{{ url_for('register') }}">Create account</a>
+          <a class="btn" href="#demo">Try a demo</a>
+        </div>
+      </div>
+      <div class="card" style="flex: 1 1 380px; min-width: 280px; padding: 16px; background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.06));">
+        <div class="small muted" style="margin-bottom: 6px;">Live stats (demo)</div>
+        <div style="display:flex; gap: 14px;">
+          <div style="flex:1; background: var(--surface); border: 1px solid var(--border); padding: 14px; border-radius: var(--radius); text-align:center;">
+            <div class="muted small">Quizzes</div>
+            <div id="stat-quizzes" style="font-weight:800; font-size: 26px;">12</div>
+          </div>
+          <div style="flex:1; background: var(--surface); border: 1px solid var(--border); padding: 14px; border-radius: var(--radius); text-align:center;">
+            <div class="muted small">Attempts</div>
+            <div id="stat-attempts" style="font-weight:800; font-size: 26px;">248</div>
+          </div>
+          <div style="flex:1; background: var(--surface); border: 1px solid var(--border); padding: 14px; border-radius: var(--radius); text-align:center;">
+            <div class="muted small">Avg. Score</div>
+            <div id="stat-score" style="font-weight:800; font-size: 26px;">82%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="demo" class="card" style="padding: 22px; margin-bottom: 18px;">
+    <div class="grid-2">
+      <div>
+        <h2>Try a sample question</h2>
+        <p class="muted small" style="margin-bottom: 12px;">Instant feedback. No login required.</p>
+        <div id="sample-question" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;">
+          <p style="margin-top:0;">Which language runs in a web browser?</p>
+          <div style="display:grid; gap: 8px;">
+            <button class="btn" data-choice>Python</button>
+            <button class="btn" data-choice>Java</button>
+            <button class="btn" data-choice data-correct>JavaScript</button>
+            <button class="btn" data-choice>C++</button>
+          </div>
+          <div id="feedback" class="small" style="margin-top: 10px; font-weight: 700;"></div>
+          <div style="margin-top: 12px; display:flex; gap: 10px;">
+            <button id="reset-demo" class="btn" style="display:none;">Reset</button>
+            <a class="btn primary" href="{{ url_for('register') }}">Create your first quiz</a>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h2>Why this app?</h2>
+        <ul class="muted" style="margin: 10px 0 0 18px;">
+          <li>Create timed or open-ended quizzes</li>
+          <li>Assign to specific students with one click</li>
+          <li>Instant scoring and detailed results</li>
+          <li>Clean, responsive interface</li>
+        </ul>
+              </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding: 22px;">
+    <h2 style="margin-bottom: 6px;">Get started in seconds</h2>
+    <div class="grid-2">
+      <div class="small">
+        1. Register a student account to take assigned quizzes. 2. Or login as admin (dev) to create and assign a quiz. 3. Share results instantly.
+      </div>
+      <div>
+        <a class="btn primary" href="{{ url_for('login') }}">Login</a>
+        <a class="btn" href="{{ url_for('register') }}">Register</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Rotating word animation
+(function rotateWords(){
+  const words = ['faster', 'smarter', 'together'];
+  const el = document.getElementById('rotating-word');
+  if (!el) return;
+  let i = 0;
+  setInterval(() => {
+    i = (i + 1) % words.length;
+    el.style.opacity = 0;
+    setTimeout(() => { el.textContent = words[i]; el.style.opacity = 1; }, 180);
+  }, 2000);
+})();
+
+// Animated counters (demo only)
+(function counters(){
+  const animate = (id, to, suffix='') => {
+    const el = document.getElementById(id); if (!el) return;
+    const start = +String(el.textContent).replace(/[^\d]/g, '') || 0;
+    const diff = to - start;
+    const dur = 900; const t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      const val = Math.round(start + diff * p);
+      el.textContent = suffix ? val + suffix : val;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  setTimeout(() => {
+    animate('stat-quizzes', 18);
+    animate('stat-attempts', 312);
+    const scoreEl = document.getElementById('stat-score'); if (scoreEl) scoreEl.textContent = '86%';
+  }, 600);
+})();
+
+// Sample question interactions
+(function sampleQuestion(){
+  const root = document.getElementById('sample-question'); if (!root) return;
+  const feedback = document.getElementById('feedback');
+  const resetBtn = document.getElementById('reset-demo');
+  const choices = Array.from(root.querySelectorAll('[data-choice]'));
+
+  function disableChoices() { choices.forEach(b => b.disabled = true); }
+  function enableChoices() { choices.forEach(b => { b.disabled = false; b.classList.remove('selected', 'correct', 'incorrect'); }); feedback.textContent=''; resetBtn.style.display='none'; }
+
+  function confetti(duration=800) {
+    const wrapper = document.createElement('div');
+    wrapper.style.position = 'fixed';
+    wrapper.style.inset = '0';
+    wrapper.style.pointerEvents = 'none';
+    document.body.appendChild(wrapper);
+    const colors = ['#22c55e','#eab308','#60a5fa','#f472b6','#34d399','#f87171'];
+    for (let i = 0; i < 80; i++) {
+      const p = document.createElement('div');
+      p.style.position = 'absolute';
+      p.style.left = Math.random()*100 + 'vw';
+      p.style.top = '-10px';
+      p.style.width = '8px'; p.style.height = '12px';
+      p.style.background = colors[Math.floor(Math.random()*colors.length)];
+      p.style.transform = `rotate(${Math.random()*360}deg)`;
+      p.style.opacity = '0.9';
+      p.style.borderRadius = '2px';
+      wrapper.appendChild(p);
+      const fall = () => {
+        const x = (Math.random()*2 - 1) * 40;
+        const y = window.innerHeight + 40;
+        const rot = Math.random()*720;
+        const time = 600 + Math.random()*600;
+        p.animate([
+          { transform: p.style.transform + ' translate(0,0)', opacity: 1 },
+          { transform: `translate(${x}px, ${y}px) rotate(${rot}deg)`, opacity: 0.8 }
+        ], { duration: time, easing: 'cubic-bezier(.2,.6,.2,1)', fill: 'forwards' });
+      };
+      setTimeout(fall, Math.random()*300);
+    }
+    setTimeout(() => wrapper.remove(), duration + 700);
+  }
+
+  choices.forEach(btn => {
+    btn.addEventListener('click', () => {
+      disableChoices();
+      btn.classList.add('selected');
+      const correct = btn.hasAttribute('data-correct');
+      if (correct) {
+        btn.classList.add('correct');
+        feedback.textContent = 'Correct! JavaScript runs in the browser.';
+        feedback.className = 'small correct';
+        confetti();
+      } else {
+        btn.classList.add('incorrect');
+        feedback.textContent = 'Not quite. Try again or pick the highlighted answer!';
+        feedback.className = 'small incorrect';
+        const good = root.querySelector('[data-correct]');
+        setTimeout(() => { good.classList.add('correct'); }, 250);
+      }
+      resetBtn.style.display = 'inline-flex';
+    });
+  });
+
+  resetBtn.addEventListener('click', enableChoices);
+})();
+</script>
+{% endblock %}

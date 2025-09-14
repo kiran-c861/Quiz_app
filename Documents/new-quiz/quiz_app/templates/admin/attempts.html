@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Attempts - {{ quiz.title }}{% endblock %}
+{% block content %}
+<h2>Attempts: {{ quiz.title }}</h2>
+<a class="btn" href="{{ url_for('admin_dashboard') }}">Back</a>
+<table class="table">
+  <thead>
+    <tr><th>Student</th><th>Started</th><th>Submitted</th><th>Score</th><th>Status</th><th>View</th></tr>
+  </thead>
+  <tbody>
+    {% for a in attempts %}
+    <tr>
+      <td>{{ a.user.username }}</td>
+      <td>{{ a.started_at }}</td>
+      <td>{{ a.submitted_at or '-' }}</td>
+      <td>{{ a.score }}/{{ a.total_points }}</td>
+      <td>{{ 'Submitted' if a.is_submitted else 'In Progress' }}</td>
+      <td>
+        {% if a.is_submitted %}
+          <a class="btn" href="{{ url_for('view_result', attempt_id=a.id) }}">Result</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
